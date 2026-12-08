@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package kolo.v1;
+
+option go_package = "github.com/ciranda-dev/kolo-rpc/gen/kolo/v1;kolov1";
+
+// NodeService drives one Kolo node: its swarm of peers, their events and their streams.
+// Keys and topics are 32 bytes; addresses are IPv4 "a.b.c.d:port".
+service NodeService {
+  // Identity returns the node's kolo-id public key.
+  rpc Identity(IdentityRequest) returns (IdentityResponse);
+  // Join announces a topic, looks it up, or both, and connects to the peers found.
+  rpc Join(JoinRequest) returns (JoinResponse);
+  // Leave stops announcing and looking up a topic.
+  rpc Leave(LeaveRequest) returns (LeaveResponse);
+  // Connect dials a known key at a known address and returns once it is connected.
+  rpc Connect(ConnectRequest) returns (ConnectResponse);
+  // Peers lists the connected peers.
+  rpc Peers(PeersRequest) returns (PeersResponse);
+  // Events streams the node's events from the moment of the call; the response headers come as soon as the
+  // call is subscribed. A client that falls behind gets RESOURCE_EXHAUSTED and calls Peers and Events again.
+  rpc Events(EventsRequest) returns (stream EventsResponse);
+  // OpenStream opens a stream to a connected peer. The first message names the peer and may carry data;
+  // then data flows both ways. Closing the request side ends the stream's send side.
+  rpc OpenStream(stream OpenStreamRequest) returns (stream OpenStreamResponse);
+  // AcceptStream waits for the next stream a peer opens. The first response names the peer;
+  // then data flows both ways.
+  rpc AcceptStream(stream AcceptStreamRequest) returns (stream AcceptStreamResponse);
+}
+
+message IdentityRequest {}
+
+message IdentityResponse {
+  bytes public_key = 1;
+}
+
+message JoinRequest {
+  bytes topic = 1;
+  // Announce publishes this node's record on the topic.
+  bool announce = 2;
+  // Lookup finds the other peers of the topic and dials them.
+  bool lookup = 3;
+  // MaxPeers caps the peers of this topic; 0 is no cap of its own.
+  uint32 max_peers = 4;
+}
+
+message JoinResponse {}
+
+message LeaveRequest {
+  bytes topic = 1;
+}
+
+message LeaveResponse {}
+
+message ConnectRequest {
+  bytes topic = 1;
+  bytes public_key = 2;
+  string addr = 3;
+  // From is the address of the peer that supplied addr; empty if unknown.
+  string from = 4;
+}
+
+message ConnectResponse {}
+
+message PeersRequest {}
+
+message PeersResponse {
+  repeated Peer peers = 1;
+}
+
+message Peer {
+  bytes public_key = 1;
+  string addr = 2;
+  // Direct is false for a connection through a relay or attached by the application.
+  bool direct = 3;
+  bool outbound = 4;
+  repeated bytes topics = 5;
+}
+
+message EventsRequest {}
+
+message EventsResponse {
+  Event event = 1;
+}
+
+enum EventKind {
+  EVENT_KIND_UNSPECIFIED = 0;
+  // Found: a lookup of topic returned public_key at addr.
+  EVENT_KIND_FOUND = 1;
+  // Connected: peer is connected and ready for streams.
+  EVENT_KIND_CONNECTED = 2;
+  // Unreachable: the node could not connect to public_key, found on topic.
+  EVENT_KIND_UNREACHABLE = 3;
+  // Lost: the connection of peer ended; error says why.
+  EVENT_KIND_LOST = 4;
+  // RelayChanged: the reservation at the relay public_key is held (no error) or not.
+  EVENT_KIND_RELAY_CHANGED = 5;
+}
+
+message Event {
+  EventKind kind = 1;
+  bytes topic = 2;
+  bytes public_key = 3;
+  string addr = 4;
+  Peer peer = 5;
+  string error = 6;
+}
+
+message OpenStreamRequest {
+  // PublicKey names the peer, in the first message only.
+  bytes public_key = 1;
+  bytes data = 2;
+}
+
+message OpenStreamResponse {
+  bytes data = 1;
+}
+
+message AcceptStreamRequest {
+  bytes data = 1;
+}
+
+message AcceptStreamResponse {
+  // PublicKey names the peer that opened the stream, in the first message only.
+  bytes public_key = 1;
+  bytes data = 2;
+}

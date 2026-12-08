@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Code generation tools of kolo-rpc; the Go module needs none of this.",
+  "devDependencies": {
+    "@bufbuild/buf": "1.76.0"
+  }
+}
