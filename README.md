@@ -101,7 +101,7 @@ npx buf lint && npx buf generate
 
 ## Status
 
-Experimental. The API and the schema may change before v1.0.0. The JavaScript client runs on Node.js; the Bare runtime has no HTTP/2 client that takes a local socket yet.
+Experimental. The API and the schema may change before v1.0.0. The JavaScript client runs on Node.js.
 
 ## License
 
