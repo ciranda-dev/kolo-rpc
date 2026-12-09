@@ -8,7 +8,7 @@ A Kolo node driven from any language: a protobuf schema of its calls, served wit
 
 ## What it is
 
-The Kolo libraries are Go. A program in another language reaches them by running a Kolo node next to it and calling that node. kolo-rpc is that node's interface: [proto/kolo/v1/node.proto](proto/kolo/v1/node.proto) describes the calls (join and leave topics, connect to a key, list the peers, follow the events, open and accept byte streams to peers), and a `Server` answers them with the [Connect protocol](https://connectrpc.com/docs/protocol/) over cleartext HTTP/2 on a [kolo-ipc](https://github.com/ciranda-dev/kolo-ipc) socket, or a named pipe on Windows, which only the node's user can open. Clients are generated from the schema: the Go client is in this module, the JavaScript client is the `@ciranda-dev/kolo/rpc` entry of the one JavaScript package, in [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi/tree/main/js), and any language with a Connect or gRPC generator can make its own.
+The Kolo libraries are Go. A program in another language reaches them by running a Kolo node next to it and calling that node. kolo-rpc is that node's interface: [proto/kolo/v1/node.proto](proto/kolo/v1/node.proto) describes the calls (join and leave topics, connect to a key, list the peers, follow the events, open and accept byte streams to peers), and a `Server` answers them with the [Connect protocol](https://connectrpc.com/docs/protocol/) over cleartext HTTP/2 on a [kolo-ipc](https://github.com/ciranda-dev/kolo-ipc) socket, or a named pipe on Windows, which only the node's user can open. Clients are generated from the schema: the Go client is in this module, the JavaScript client is the `@ciranda/kolo/rpc` entry of the one JavaScript package, in [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi/tree/main/js), and any language with a Connect or gRPC generator can make its own.
 
 Requests and replies are ordinary calls; `Events` is a server stream; `OpenStream` and `AcceptStream` stream bytes both ways. A call is cancelled by cancelling it in the client, and errors carry Connect codes (`INVALID_ARGUMENT`, `NOT_FOUND`, `ALREADY_EXISTS`, `UNAVAILABLE` and so on) with the node's message.
 
@@ -56,10 +56,10 @@ for events.Receive() {
 }
 ```
 
-From JavaScript (Node.js 22 or later), with `@ciranda-dev/kolo`, the one JavaScript package, which lives in [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi/tree/main/js):
+From JavaScript (Node.js 22 or later), with `@ciranda/kolo`, the one JavaScript package, which lives in [kolo-ffi](https://github.com/ciranda-dev/kolo-ffi/tree/main/js):
 
 ```js
-import { connect } from "@ciranda-dev/kolo/rpc";
+import { connect } from "@ciranda/kolo/rpc";
 
 const node = connect(`${dir}/kolo.sock`);
 const { publicKey } = await node.client.identity({});
@@ -67,7 +67,7 @@ for await (const { event } of node.client.events({})) console.log(event.kind);
 node.close();
 ```
 
-JavaScript has one package, `@ciranda-dev/kolo`. Its main entry runs Kolo inside the program, as a native addon, and suits most apps; `@ciranda-dev/kolo/rpc` drives a node like this one, for several programs that share one node or a program that must not load a native addon.
+JavaScript has one package, `@ciranda/kolo`. Its main entry runs Kolo inside the program, as a native addon, and suits most apps; `@ciranda/kolo/rpc` drives a node like this one, for several programs that share one node or a program that must not load a native addon.
 
 ## API
 

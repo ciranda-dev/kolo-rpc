@@ -21,5 +21,5 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Changed
 
-- The JavaScript client moved to kolo-ffi, as the `@ciranda-dev/kolo/rpc` entry of the one JavaScript package
-  `@ciranda-dev/kolo`; this repository keeps the Go server, the Go client, the command and the schema.
+- The JavaScript client moved to kolo-ffi, as the `@ciranda/kolo/rpc` entry of the one JavaScript package
+  `@ciranda/kolo`; this repository keeps the Go server, the Go client, the command and the schema.
